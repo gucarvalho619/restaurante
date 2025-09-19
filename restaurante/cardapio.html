@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cardápio & Horário — Restaurante Exemplo</title>
+  <meta name="description" content="Exemplo de página com tabelas responsivas (cardápio e horário)" />
+  <style>
+    :root{
+      --bg: #fbfbfc;
+      --card: #ffffff;
+      --accent: #c6532a;
+      --muted: #6b7280;
+      --text: #111827;
+      --glass: rgba(0,0,0,0.04);
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(16,24,40,0.08);
+      --max-width: 1100px;
+      --gap: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg), #eef3f8 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      gap:var(--gap);
+      display:flex;
+      flex-direction:column;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:8px;
+    }
+    header img{width:56px;height:56px;border-radius:10px;object-fit:cover;box-shadow:var(--shadow)}
+    header h1{font-size:1.35rem;margin:0}
+    header p{margin:0;color:var(--muted);font-size:0.95rem}
+
+    main{
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:var(--gap);
+    }
+
+    /* card */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--glass);
+    }
+
+    /* tabela principal (cardápio) */
+    .table-wrap{
+      overflow:auto;
+      border-radius:8px;
+      margin-top:8px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:620px; /* força scroll em telas pequenas */
+    }
+    thead th{
+      text-align:left;
+      padding:12px 14px;
+      background:linear-gradient(90deg, rgba(198,83,42,0.08), transparent);
+      font-weight:600;
+      font-size:0.95rem;
+      color:var(--text);
+      border-bottom:2px solid #eee;
+      position:sticky;
+      top:0;
+      backdrop-filter: blur(6px);
+    }
+    tbody td{
+      padding:12px 14px;
+      vertical-align:middle;
+      border-bottom:1px solid #f3f4f6;
+      font-size:0.96rem;
+    }
+    tbody tr:nth-child(even){background:#fbfbfb}
+    tbody tr:hover{background: #fff7f2;}
+    .price{
+      font-weight:700;
+      color:var(--accent);
+      white-space:nowrap;
+    }
+    caption{
+      caption-side:top;
+      text-align:left;
+      padding:0 0 8px 0;
+      font-weight:700;
+      color:var(--text);
+    }
+    .item-desc{display:block;color:var(--muted);font-size:0.9rem;margin-top:6px}
+
+    /* aside / horários */
+    aside .hours{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .hours table{
+      min-width:auto;
+      width:100%;
+    }
+    .hours td, .hours th{
+      padding:8px 10px;
+      border-bottom:1px dashed #eee;
+      font-size:0.95rem;
+    }
+    .hours th{
+      text-align:left;color:var(--muted);
+      font-weight:600;
+      background:transparent;
+      border-bottom:1px solid rgba(0,0,0,0.03);
+    }
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:var(--accent);
+      color:white;
+      font-weight:700;
+      font-size:0.85rem;
+      box-shadow:0 6px 18px rgba(198,83,42,0.12);
+    }
+
+    /* ações */
+    .actions{display:flex;gap:8px;margin-top:12px}
+    .btn{background:var(--accent);color:white;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn.secondary{background:#efefef;color:var(--text);font-weight:600}
+
+    /* rodapé pequeno */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    /* Responsivo */
+    @media (max-width:980px){
+      main{grid-template-columns:1fr}
+      table{min-width:600px}
+    }
+    @media (max-width:520px){
+      body{padding:12px}
+      header h1{font-size:1.1rem}
+      thead th, tbody td{padding:10px 8px}
+      .card{padding:12px}
+    }
+  /* Estilos para a página do cardápio */
+  .main-content {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .cardapio-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px 0;
+  }
+  
+  .back-btn {
+    background: var(--accent-2);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  
+  .cardapio-categories {
+    margin-bottom: 30px;
+  }
+  
+  .category-filter {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .filter-btn {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    padding: 8px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  
+  .filter-btn:hover,
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+  
+  .cardapio-grid {
+    display: grid;
+    gap: 40px;
+  }
+  
+  .category-section h2 {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent-2);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  
+  /* Ajustes para o carrinho flutuante */
+  .cart {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    background: var(--card);
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    width: 320px;
+    max-height: 70vh;
+    overflow-y: auto;
+    z-index: 1200;
+  }
+  
+  /* Responsividade */
+  @media (max-width: 768px) {
+    .category-filter {
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    
+    .cart {
+      right: 10px;
+      width: 90%;
+      bottom: 20px;
+      top: auto;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2b6f3b2fbf6ef2a9d0a5c5b292f7b81f" alt="Logo Restaurante">
+      <div>
+        <h1>Bistrô Exemplo — Cardápio</h1>
+        <p>Uma tabela demonstrativa com preços e horários. Exemplo responsivo e acessível.</p>
+      </div>
+    </header>
+
+    <main>
+      <!-- Cardápio (tabela grande) -->
+      <section class="card" aria-labelledby="menu-title">
+        <h2 id="menu-title">Cardápio Principal</h2>
+
+        <div class="table-wrap" role="region" aria-label="Tabela do cardápio">
+          <table>
+            <caption>Opções do dia — selecione para ver detalhes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Prato</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Categoria</th>
+                <th scope="col" style="width:96px">Preço</th>
+                <th scope="col" style="width:120px">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Risoto de Cogumelos</strong></td>
+                <td>
+                  <span class="item-desc">Arborio, mix de cogumelos salteados e Parmigiano Reggiano.</span>
+                </td>
+                <td>Principal</td>
+                <td class="price">R$ 48,00</td>
+                <td><button class="btn" data-name="Risoto de Cogumelos" data-price="48">Adicionar</button></td>
+              </tr>
+
+              <tr>
+                <td><strong>Steak com Manteiga de Ervas</strong></td>
+                <td><span class="item-desc">Corte Angus, legumes braseados, redução de vinho.</span></td>
+                <td>Principal</td>
+                <td class="price">R$ 72,00</td>
+                <td><button class="btn" data-name="Steak com Manteiga" data-price="72">Adicionar</button></td>
+              </tr>
+
+              <tr>
+                <td><strong>Tartar de Salmão</strong></td>
+                <td><span class="item-desc">Salmão fresco, abacate e toque cítrico.</span></td>
+                <td>Entrada</td>
+                <td class="price">R$ 36,00</td>
+                <td><button class="btn" data-name="Tartar de Salmão" data-price="36">Adicionar</button></td>
+              </tr>
+
+              <tr>
+                <td><strong>Petit Gateau</strong></td>
+                <td><span class="item-desc">Chocolate meio amargo com sorvete de baunilha.</span></td>
+                <td>Sobremesa</td>
+                <td class="price">R$ 22,00</td>
+                <td><button class="btn" data-name="Petit Gateau" data-price="22">Adicionar</button></td>
+              </tr>
+
+              <tr>
+                <td><strong>Salada da Casa</strong></td>
+                <td><span class="item-desc">Folhas, tomate confit, parmesão e vinagrete cítrico.</span></td>
+                <td>Acompanhamento</td>
+                <td class="price">R$ 18,00</td>
+                <td><button class="btn" data-name="Salada da Casa" data-price="18">Adicionar</button></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="text-align:right;padding:12px 14px;font-weight:700;">Subtotal</td>
+                <td colspan="2" style="padding:12px 14px;font-weight:700;color:var(--accent);" id="subtotal">R$ 0,00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn" id="view-cart">Ver Carrinho</button>
+          <button class="btn secondary" id="clear-cart">Limpar</button>
+          <div style="flex:1"></div>
+          <span class="muted">Pagamento via WhatsApp no checkout</span>
+        </div>
+      </section>
+
+      <!-- Horário / reservas (aside) -->
+      <aside class="card" aria-labelledby="hours-title">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div>
+            <h3 id="hours-title">Horário de Funcionamento</h3>
+            <p class="muted" style="margin:6px 0 0">Atendimento presencial e delivery</p>
+          </div>
+          <div><span class="badge">Aberto</span></div>
+        </div>
+
+        <div class="hours" style="margin-top:12px">
+          <table aria-label="Horário semanal">
+            <thead>
+              <tr><th>Dia</th><th>Manhã</th><th>Tarde / Noite</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Segunda</td><td>—</td><td>Fechado</td></tr>
+              <tr><td>Terça</td><td>12:00 — 15:00</td><td>19:00 — 23:00</td></tr>
+              <tr><td>Quarta</td><td>12:00 — 15:00</td><td>19:00 — 23:00</td></tr>
+              <tr><td>Quinta</td><td>12:00 — 15:00</td><td>19:00 — 23:00</td></tr>
+              <tr><td>Sexta</td><td>12:00 — 15:00</td><td>19:00 — 00:00</td></tr>
+              <tr><td>Sábado</td><td>12:00 — 16:00</td><td>19:00 — 00:00</td></tr>
+              <tr><td>Domingo</td><td>12:00 — 16:00</td><td>19:00 — 22:00</td></tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="reserve-now">Reservar via WhatsApp</button>
+            <button class="btn secondary" id="open-menu">Ver Menu Completo</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <small class="muted">Exemplo de tabela — personalizável. Troque itens, preços e horários conforme necessário.</small>
+    </footer>
+    <!-- Página completa do cardápio -->
+<section id="cardapio-page" class="main-content" style="display: none;">
+  <div class="cardapio-container">
+    <header class="cardapio-header">
+      <button class="back-btn" onclick="navigateTo('/')">← Voltar</button>
+      <h1>Cardápio Completo</h1>
+      <p class="muted">Nossa seleção completa de pratos</p>
+    </header>
+
+    <div class="cardapio-categories">
+      <div class="category-filter">
+        <button class="filter-btn active" data-category="all">Todos</button>
+        <button class="filter-btn" data-category="entradas">Entradas</button>
+        <button class="filter-btn" data-category="principais">Pratos Principais</button>
+        <button class="filter-btn" data-category="sobremesas">Sobremesas</button>
+        <button class="filter-btn" data-category="bebidas">Bebidas</button>
+      </div>
+    </div>
+
+    <div class="cardapio-grid">
+      <!-- Entradas -->
+      <div class="category-section" data-category="entradas">
+        <h2>Entradas</h2>
+        <div class="menu-list">
+          <div class="dish" data-name="Bruschetta Italiana" data-price="28">
+            <img src="https://images.unsplash.com/photo-1572695157366-5e585ab2b4f3?q=80&w=400&auto=format&fit=crop" alt="Bruschetta">
+            <div class="info">
+              <h4>Bruschetta Italiana</h4>
+              <p class="muted">Pão italiano, tomate, manjericão e azeite.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 28</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+
+          <div class="dish" data-name="Carpaccio de Filé Mignon" data-price="46">
+            <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=400&auto=format&fit=crop" alt="Carpaccio">
+            <div class="info">
+              <h4>Carpaccio de Filé Mignon</h4>
+              <p class="muted">Finas fatias de filé mignon, rúcula e parmesão.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 46</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pratos Principais -->
+      <div class="category-section" data-category="principais">
+        <h2>Pratos Principais</h2>
+        <div class="menu-list">
+          <div class="dish" data-name="Risoto de Cogumelos" data-price="48">
+            <img src="https://images.unsplash.com/photo-1546069901-eacef0df6022?q=80&w=400&auto=format&fit=crop" alt="Risoto">
+            <div class="info">
+              <h4>Risoto de Cogumelos</h4>
+              <p class="muted">Arborio, mix de cogumelos, parmigiano.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 48</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+
+          <div class="dish" data-name="Steak com Manteiga de Ervas" data-price="72">
+            <img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?q=80&w=400&auto=format&fit=crop" alt="Steak">
+            <div class="info">
+              <h4>Steak com Manteiga de Ervas</h4>
+              <p class="muted">Corte Angus, legumes da estação.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 72</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+
+          <div class="dish" data-name="Salmão Grelhado" data-price="62">
+            <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?q=80&w=400&auto=format&fit=crop" alt="Salmão">
+            <div class="info">
+              <h4>Salmão Grelhado</h4>
+              <p class="muted">Salmão, purê de batata e legumes grelhados.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 62</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sobremesas -->
+      <div class="category-section" data-category="sobremesas">
+        <h2>Sobremesas</h2>
+        <div class="menu-list">
+          <div class="dish" data-name="Tiramisu" data-price="24">
+            <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?q=80&w=400&auto=format&fit=crop" alt="Tiramisu">
+            <div class="info">
+              <h4>Tiramisu</h4>
+              <p class="muted">Clássica sobremesa italiana com café e mascarpone.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 24</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+
+          <div class="dish" data-name="Brownie com Sorvete" data-price="22">
+            <img src="https://images.unsplash.com/photo-1564355808539-22fda35bed7e?q=80&w=400&auto=format&fit=crop" alt="Brownie">
+            <div class="info">
+              <h4>Brownie com Sorvete</h4>
+              <p class="muted">Brownie de chocolate com sorvete de baunilha.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 22</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bebidas -->
+      <div class="category-section" data-category="bebidas">
+        <h2>Bebidas</h2>
+        <div class="menu-list">
+          <div class="dish" data-name="Vinho Tinto Casa" data-price="68">
+            <img src="https://images.unsplash.com/photo-1551537361-76c3c5e2bf6a?q=80&w=400&auto=format&fit=crop" alt="Vinho">
+            <div class="info">
+              <h4>Vinho Tinto Casa</h4>
+              <p class="muted">Garrafa de 750ml - Seleção da casa.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 68</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+
+          <div class="dish" data-name="Suco Natural" data-price="12">
+            <img src="https://images.unsplash.com/photo-1613478223719-2ab802602423?q=80&w=400&auto=format&fit=crop" alt="Suco">
+            <div class="info">
+              <h4>Suco Natural</h4>
+              <p class="muted">Laranja, limão, maracujá ou abacaxi com hortelã.</p>
+            </div>
+            <div style="text-align:right">
+              <div class="price">R$ 12</div>
+              <button class="add-btn" onclick="addToCartElement(this)">Comprar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+  </div>
+  <script>
+  // Filtro de categorias do cardápio
+  function setupCategoryFilter() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const categorySections = document.querySelectorAll('.category-section');
+    
+    filterButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        // Remover classe active de todos os botões
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        
+        // Adicionar classe active ao botão clicado
+        this.classList.add('active');
+        
+        const category = this.dataset.category;
+        
+        // Mostrar/ocultar seções conforme a categoria
+        categorySections.forEach(section => {
+          if (category === 'all' || section.dataset.category === category) {
+            section.style.display = 'block';
+          } else {
+            section.style.display = 'none';
+          }
+        });
+      });
+    });
+  }
+  
+  // Inicializar o filtro quando a página do cardápio for carregada
+  document.addEventListener('DOMContentLoaded', function() {
+    // Verificar se estamos na página do cardápio
+    if (window.location.pathname === '/cardapio') {
+      setupCategoryFilter();
+    }
+  });
+  // Sistema de roteamento
+  const routes = {
+    '/': 'home.html',
+    '/cardapio.html': 'cardapio.html'
+  };
+
+  // Função para navegar entre as rotas
+  function navigateTo(route) {
+    const routeName = routes[route] || 'home';
+    
+    // Esconder todas as seções principais
+    document.querySelectorAll('.main-content').forEach(section => {
+      section.style.display = 'none';
+    });
+    
+    // Mostrar a seção correspondente à rota
+    const targetSection = document.getElementById(routeName);
+    if (targetSection) {
+      targetSection.style.display = 'block';
+      
+      // Rolagem suave para o topo
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Atualizar o URL no navegador (sem recarregar a página)
+    window.history.pushState({}, route, window.location.origin + route);
+  }
+
+  // Configurar os links de navegação
+  function setupNavigation() {
+    // Configurar links do menu principal
+    document.querySelectorAll('nav.desktop a, nav#mobileMenu a').forEach(link => {
+      const href = link.getAttribute('');
+      
+      if (href === '#cardapio') {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          navigateTo('/cardapio');
+        });
+      } else if (href.startsWith('#')) {
+        // Links âncora normais (para a home)
+        link.addEventListener('click', function(e) {
+          if (window.location.pathname !== '/') {
+            e.preventDefault();
+            navigateTo('/');
+            // Rolagem para a seção após carregar a home
+            setTimeout(() => {
+              const targetSection = document.querySelector(href);
+              if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+              }
+            }, 100);
+          }
+        });
+      }
+    });
+    
+    // Configurar o logo para voltar à home
+    document.querySelector('.brand').addEventListener('click', function(e) {
+      e.preventDefault();
+      navigateTo('/');
+    });
+  }
+
+  // Inicializar o roteamento quando a página carregar
+  document.addEventListener('DOMContentLoaded', function() {
+    // Verificar a rota atual
+    const currentPath = window.location.pathname;
+    if (currentPath === '#cardapio') {
+      navigateTo('#cardapio');
+    } else {
+      navigateTo('/');
+    }
+    
+    // Configurar a navegação
+    setupNavigation();
+    
+    // Configurar o botão de voltar/navegação do browser
+    window.addEventListener('popstate', function() {
+      const currentPath = window.location.pathname;
+      if (currentPath === '#cardapio') {
+        navigateTo('#cardapio');
+      } else {
+        navigateTo('/');
+      }
+    });
+  });
+</script>
+</body>
+</html>

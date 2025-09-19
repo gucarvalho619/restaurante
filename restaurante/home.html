@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>La Sabor — Restaurante</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <meta name="description" content="La Sabor — cozinha contemporânea. Cardápio, reservas e delivery." />
+  <style>
+    :root{
+      --bg: #fafafa;
+      --card: #ffffff;
+      --muted:#6b7280;
+      --accent: #c05621; /* tom de terracota */
+      --accent-2: #f6ad55;
+      --text:#0f172a;
+      --glass: rgba(255,255,255,0.06);
+      --shadow: 0 8px 24px rgba(15,23,42,0.08);
+      --radius: 12px;
+      --border-light: rgba(0,0,0,0.1);
+      --border-dark: rgba(255,255,255,0.1);
+      --overlay-light: rgba(0,0,0,0.5);
+      --overlay-dark: rgba(0,0,0,0.7);
+      --summary-bg-light: rgba(0,0,0,0.02);
+      --summary-bg-dark: rgba(255,255,255,0.05);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    /* Dark mode variables (js toggles .dark on <html>) */
+    .dark {
+      --bg: #071023;
+      --card: #0f1a2f;
+      --muted:#9aa6bd;
+      --accent: #ffb86b;
+      --accent-2: #ff7a59;
+      --text:#e6eef8;
+      --glass: rgba(255,255,255,0.03);
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+      --border-light: rgba(255,255,255,0.1);
+      --border-dark: rgba(255,255,255,0.15);
+      --overlay-light: rgba(0,0,0,0.7);
+      --overlay-dark: rgba(0,0,0,0.8);
+      --summary-bg-light: rgba(255,255,255,0.05);
+      --summary-bg-dark: rgba(255,255,255,0.08);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Poppins",system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,var(--bg), #e9eef6 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .dark body {
+      background: linear-gradient(180deg, var(--bg), #0a1425 60%);
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 20px;
+      background: linear-gradient(90deg,var(--card), rgba(255,255,255,0.02));
+      position:sticky;
+      top:0;
+      z-index:1000;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      text-decoration:none;
+      color:inherit;
+    }
+    .brand img{width:54px;height:54px;border-radius:10px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,0.08)}
+    .brand h1{font-size:1.15rem;margin:0;font-weight:700;letter-spacing:0.2px}
+    .brand p{margin:0;font-size:0.78rem;color:var(--muted)}
+
+    nav.desktop{display:flex;gap:14px;align-items:center}
+    nav.desktop a{
+      color:var(--text);
+      text-decoration:none;
+      padding:8px 12px;
+      border-radius:8px;
+      font-weight:600;
+      transition:all .18s ease;
+    }
+    nav.desktop a:hover{background:var(--glass); transform:translateY(-2px)}
+
+    .actions{display:flex;gap:8px;align-items:center}
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 8px 18px rgba(192,86,33,0.18);
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover{transform:translateY(-3px)}
+
+    /* Mobile menu button */
+    .menu-toggle{
+      display:none;
+      background:transparent;border:0;color:var(--text);font-size:1.05rem;padding:8px;border-radius:8px;
+    }
+
+    /* HERO */
+    .hero{
+      max-width:1200px;margin:28px auto;padding:24px;
+      display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;
+    }
+    .hero-card{
+      background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hero h2{margin:0 0 12px;font-size:2rem}
+    .hero p{margin:0;color:var(--muted)}
+    .hero-cta{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),var(--accent));color:white;font-weight:700}
+
+    /* Right column - reservation quick */
+    .quick-reserve{
+      background:var(--card);
+      padding:20px;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .quick-reserve h3{margin:0 0 8px}
+    .form-row{display:flex;gap:8px;margin-bottom:10px}
+    .form-row input, .form-row select{
+      flex:1;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid var(--border-light);
+      background:var(--card);
+      color:var(--text);
+      transition: border 0.3s ease, background 0.3s ease;
+    }
+    .dark .form-row input, 
+    .dark .form-row select {
+      border-color: var(--border-dark);
+    }
+    .reserve-btn{width:100%;padding:10px;border-radius:8px;border:0;background:var(--accent);color:white;font-weight:700}
+
+    /* SECTIONS */
+    .section-grid{max-width:1200px;margin:24px auto;padding:0 20px;display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .about{grid-column: span 7; background:var(--card);border-radius:12px;padding:22px;box-shadow:var(--shadow);transition: background 0.3s ease}
+    .menu-preview{grid-column: span 5;background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);transition: background 0.3s ease}
+
+    .section-title{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .section-title h3{margin:0;font-size:1.2rem}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    /* Menu cards */
+    .menu-list{display:grid;grid-template-columns:1fr;gap:12px}
+    .dish{
+      display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;
+      background:var(--summary-bg-light);
+      transition:transform .15s ease, box-shadow .15s ease, background 0.3s ease;
+    }
+    .dark .dish {
+      background:var(--summary-bg-dark);
+    }
+    .dish:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,0.08)}
+    .dish img{width:78px;height:78px;border-radius:8px;object-fit:cover}
+    .dish .info{flex:1}
+    .dish .info h4{margin:0;font-size:1rem}
+    .dish .info p{margin:6px 0 0;color:var(--muted);font-size:0.92rem}
+    .price{font-weight:700;color:var(--accent);white-space:nowrap}
+
+    /* Gallery */
+    .gallery{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+    .gallery img{width:100%;height:160px;object-fit:cover;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.08);transition:transform .3s}
+    .gallery img:hover{transform:scale(1.04)}
+
+    /* VIDEO */
+    .video-wrap{grid-column: span 12;background:var(--card);padding:18px;border-radius:12px;margin-top:12px;transition: background 0.3s ease}
+    video{width:100%;border-radius:10px;display:block}
+
+    /* Contact & map */
+    .contact{max-width:1200px;margin:20px auto;padding:20px;display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .contact .info{grid-column:span 5;background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);transition: background 0.3s ease}
+    .contact .map{grid-column:span 7;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+
+    iframe.map{border:0;width:100%;height:320px}
+
+    /* Footer */
+    footer.site-footer{margin-top:28px;padding:28px 20px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;text-align:center;border-radius:8px 8px 0 0}
+    .socials{display:flex;gap:10px;justify-content:center;margin-top:8px}
+    .pill{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:999px;font-weight:600}
+
+    /* Carrinho de Compras */
+    .cart-btn {
+      position: relative;
+    }
+    
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--accent-2);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    
+    /* Modal do Carrinho */
+    .cart-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      background: var(--card);
+      box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+      z-index: 1001;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+    
+    .cart-modal.open {
+      transform: translateX(0);
+      display: block;
+    }
+    
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dark .cart-header {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .cart-items {
+      padding: 20px;
+    }
+    
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dark .cart-item {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .cart-item-info {
+      flex: 1;
+      margin-right: 15px;
+    }
+    
+    .cart-item-name {
+      font-weight: 600;
+      margin: 0 0 5px 0;
+    }
+    
+    .cart-item-price {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    
+    .cart-item-quantity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .quantity-btn {
+      background: var(--glass);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--text);
+    }
+    
+    .cart-total {
+      padding: 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .dark .cart-total {
+      border-top: 1px solid var(--border-dark);
+    }
+    
+    .checkout-btn {
+      width: calc(100% - 40px);
+      margin: 0 20px 20px;
+      padding: 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    
+    /* Modal de Pagamento */
+    .payment-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-light);
+      z-index: 1002;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+    .dark .payment-modal {
+      background: var(--overlay-dark);
+    }
+    
+    .payment-modal.open {
+      display: flex;
+    }
+    
+    .payment-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease;
+    }
+    
+    .payment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dark .payment-header {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .payment-body {
+      padding: 20px;
+    }
+    
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      margin: 10px 0;
+      border: 2px solid var(--border-light);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dark .payment-method {
+      border-color: var(--border-dark);
+    }
+    
+    .payment-method:hover {
+      border-color: var(--accent);
+      background: rgba(192,86,33,0.05);
+    }
+    
+    .payment-method.selected {
+      border-color: var(--accent);
+      background: rgba(192,86,33,0.1);
+    }
+    
+    .payment-method input[type="radio"] {
+      display: none;
+    }
+    
+    .payment-icon {
+      font-size: 1.5rem;
+      min-width: 30px;
+    }
+    
+    .payment-details {
+      flex: 1;
+    }
+    
+    .payment-name {
+      font-weight: 600;
+      margin: 0 0 4px 0;
+    }
+    
+    .payment-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    
+    .payment-form {
+      margin-top: 20px;
+      padding: 20px;
+      background: var(--summary-bg-light);
+      border-radius: 10px;
+      display: none;
+      transition: background 0.3s ease;
+    }
+    .dark .payment-form {
+      background: var(--summary-bg-dark);
+    }
+    
+    .payment-form.active {
+      display: block;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: var(--card);
+      color: var(--text);
+      transition: border 0.3s ease, background 0.3s ease;
+    }
+    .dark .form-group input {
+      border-color: var(--border-dark);
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .order-summary {
+      background: var(--summary-bg-light);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      transition: background 0.3s ease;
+    }
+    .dark .order-summary {
+      background: var(--summary-bg-dark);
+    }
+    
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+    .dark .summary-total {
+      border-top: 1px solid var(--border-dark);
+    }
+    
+    .pay-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+    .pay-btn:hover {
+      background: var(--accent-2);
+    }
+    
+    .close-payment {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    
+    /* Modal PIX QR Code */
+    .pix-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-dark);
+      z-index: 1003;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .pix-modal.open {
+      display: flex;
+    }
+    
+    .pix-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 450px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease;
+    }
+    
+    .pix-qr {
+      width: 250px;
+      height: 250px;
+      margin: 20px auto;
+      border: 3px solid var(--accent);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+    }
+    
+    .pix-info {
+      background: var(--summary-bg-light);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      transition: background 0.3s ease;
+    }
+    .dark .pix-info {
+      background: var(--summary-bg-dark);
+    }
+    
+    .pix-key {
+      font-family: monospace;
+      background: var(--summary-bg-light);
+      padding: 10px;
+      border-radius: 5px;
+      word-break: break-all;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      color: var(--text);
+      transition: background 0.3s ease;
+    }
+    .dark .pix-key {
+      background: var(--summary-bg-dark);
+    }
+    
+    .copy-btn {
+      background: var(--accent-2);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 5px;
+    }
+    
+    .copy-btn:hover {
+      background: var(--accent);
+    }
+    
+    .timer {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 20px 0;
+    }
+    
+    .close-pix {
+      background: var(--muted);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    
+    .empty-cart {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-light);
+      z-index: 1000;
+      transition: background 0.3s ease;
+    }
+    .dark .overlay {
+      background: var(--overlay-dark);
+    }
+    
+    .overlay.open {
+      display: block;
+    }
+    
+    .close-cart {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Modal de Confirmação de Reserva */
+    .reservation-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-light);
+      z-index: 1004;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+    .dark .reservation-modal {
+      background: var(--overlay-dark);
+    }
+    
+    .reservation-modal.open {
+      display: flex;
+    }
+    
+    .reservation-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease;
+      text-align: center;
+      padding: 30px;
+    }
+    
+    .reservation-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--success);
+    }
+    
+    .reservation-details {
+      background: var(--summary-bg-light);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      text-align: left;
+      transition: background 0.3s ease;
+    }
+    .dark .reservation-details {
+      background: var(--summary-bg-dark);
+    }
+    
+    .reservation-detail {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    
+    .reservation-detail:last-child {
+      margin-bottom: 0;
+    }
+    
+    .reservation-code {
+      font-family: monospace;
+      background: var(--summary-bg-light);
+      padding: 10px;
+      border-radius: 5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 15px 0;
+      transition: background 0.3s ease;
+    }
+    .dark .reservation-code {
+      background: var(--summary-bg-dark);
+    }
+    
+    .close-reservation {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+    
+    /* Seção de Histórico de Reservas */
+    .reservation-history {
+      grid-column: 1/-1;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-top: 20px;
+      transition: background 0.3s ease;
+    }
+    
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .history-list {
+      display: grid;
+      gap: 15px;
+    }
+    
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-radius: 10px;
+      background: var(--summary-bg-light);
+      transition: background 0.3s ease;
+    }
+    .dark .history-item {
+      background: var(--summary-bg-dark);
+    }
+    
+    .history-info {
+      flex: 1;
+    }
+    
+    .history-name {
+      font-weight: 600;
+      margin: 0 0 5px 0;
+    }
+    
+    .history-details {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    
+    .history-status {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .status-confirmed {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+    
+    .status-pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+    }
+    
+    .status-cancelled {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--error);
+    }
+    
+    .empty-history {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    
+    .view-history-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Modal de Login */
+    .login-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-light);
+      z-index: 1005;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+    .dark .login-modal {
+      background: var(--overlay-dark);
+    }
+    
+    .login-modal.open {
+      display: flex;
+    }
+    
+    .login-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease;
+    }
+    
+    .login-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dark .login-header {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .login-body {
+      padding: 20px;
+    }
+    
+    .login-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 20px;
+    }
+    .dark .login-tabs {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .login-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .login-tab.active {
+      border-bottom: 3px solid var(--accent);
+      color: var(--accent);
+    }
+    
+    .login-form {
+      display: none;
+    }
+    
+    .login-form.active {
+      display: block;
+    }
+    
+    .form-divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      color: var(--muted);
+    }
+    
+    .form-divider::before,
+    .form-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-light);
+      margin: 0 10px;
+    }
+    .dark .form-divider::before,
+    .dark .form-divider::after {
+      background: var(--border-dark);
+    }
+    
+    .social-login {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .dark .social-btn {
+      border-color: var(--border-dark);
+    }
+    
+    .social-btn:hover {
+      background: var(--summary-bg-light);
+    }
+    .dark .social-btn:hover {
+      background: var(--summary-bg-dark);
+    }
+    
+    .forgot-password {
+      text-align: right;
+      margin-bottom: 15px;
+    }
+    
+    .forgot-password a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+    .login-btn:hover {
+      background: var(--accent-2);
+    }
+    
+    .close-login {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    
+    /* Perfil do Usuário */
+    .user-profile {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .user-email {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    
+    .user-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--card);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      width: 200px;
+      z-index: 1000;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    
+    .user-menu.open {
+      display: block;
+    }
+    
+    .user-menu-item {
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    
+    .user-menu-item:hover {
+      background: var(--summary-bg-light);
+    }
+    .dark .user-menu-item:hover {
+      background: var(--summary-bg-dark);
+    }
+    
+    .user-menu-divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 5px 0;
+    }
+    .dark .user-menu-divider {
+      background: var(--border-dark);
+    }
+
+    /* Modal de Perfil */
+    .profile-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-light);
+      z-index: 1006;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+    .dark .profile-modal {
+      background: var(--overlay-dark);
+    }
+    
+    .profile-modal.open {
+      display: flex;
+    }
+    
+    .profile-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease;
+    }
+    
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dark .profile-header {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .profile-body {
+      padding: 20px;
+    }
+    
+    .profile-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .avatar-large {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    
+    .avatar-edit {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--accent-2);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid var(--card);
+    }
+    
+    .profile-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 20px;
+    }
+    .dark .profile-tabs {
+      border-bottom: 1px solid var(--border-dark);
+    }
+    
+    .profile-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .profile-tab.active {
+      border-bottom: 3px solid var(--accent);
+      color: var(--accent);
+    }
+    
+    .profile-form {
+      display: none;
+    }
+    
+    .profile-form.active {
+      display: block;
+    }
+    
+    .form-row-profile {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .form-row-profile .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    
+    .profile-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
+    }
+    .dark .profile-actions {
+      border-top: 1px solid var(--border-dark);
+    }
+    
+    .save-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .cancel-btn {
+      background: var(--summary-bg-light);
+      color: var(--text);
+      border: 1px solid var(--border-light);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .dark .cancel-btn {
+      background: var(--summary-bg-dark);
+      border-color: var(--border-dark);
+    }
+    
+    .close-profile {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    
+    /* Configurações */
+    .settings-section {
+      margin-bottom: 20px;
+    }
+    
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-radius: 10px;
+      background: var(--summary-bg-light);
+      margin-bottom: 10px;
+      transition: background 0.3s ease;
+    }
+    .dark .settings-item {
+      background: var(--summary-bg-dark);
+    }
+    
+    .settings-info {
+      flex: 1;
+    }
+    
+    .settings-name {
+      font-weight: 600;
+      margin: 0 0 5px 0;
+    }
+    
+    .settings-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--muted);
+      transition: .4s;
+      border-radius: 34px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .toggle-slider {
+      background-color: var(--accent);
+    }
+    
+    input:checked + .toggle-slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Toast de notificação */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      background: var(--success);
+      color: white;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(100%);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    
+    .toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    
+    .toast.error {
+      background: var(--error);
+    }
+    
+    .toast.warning {
+      background: var(--warning);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr}
+      .about{grid-column:1/-1}
+      .menu-preview{grid-column:1/-1}
+      .contact{grid-template-columns:1fr}
+      .contact .info,.contact .map{grid-column:1/-1}
+      .cart-modal {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width:760px){
+      nav.desktop{display:none}
+      .menu-toggle{display:inline-block}
+      .topbar{padding:12px}
+      .brand h1{font-size:1rem}
+      .hero h2{font-size:1.4rem}
+      .history-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .history-status {
+        align-self: flex-start;
+      }
+      .user-profile .user-info {
+        display: none;
+      }
+      .social-login {
+        grid-template-columns: 1fr;
+      }
+      .form-row-profile {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+
+    /* small niceties */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+
+  <!-- Toast de notificação -->
+  <div class="toast" id="toast">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Top bar / header -->
+  <header class="topbar" role="banner" aria-label="Cabeçalho do La Sabor">
+    <a class="brand" href="#">
+      <!-- substitua pelo logo real -->
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2b6f3b2fbf6ef2a9d0a5c5b292f7b81f" alt="Logotipo La Sabor">
+      <div>
+        <h1>La Sabor</h1>
+        <p class="muted">Cozinha contemporânea • Sabor que conta histórias</p>
+      </div>
+    </a>
+
+    <!-- desktop nav -->
+    <nav class="desktop" aria-label="Navegação principal">
+      <a href="#sobre">Sobre</a>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#video">Vídeo</a>
+      <a href="#contato">Contato</a>
+      <a href="#historico">Histórico</a>
+    </nav>
+
+    <div class="actions">
+      <div class="user-profile" id="userProfile">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Usuário</div>
+          <div class="user-email" id="userEmail">user@example.com</div>
+        </div>
+        <div class="user-menu" id="userMenu">
+          <div class="user-menu-item" onclick="openProfileModal()">
+            <span>👤</span> Meu Perfil
+          </div>
+          <div class="user-menu-item" onclick="viewReservations()">
+            <span>📅</span> Minhas Reservas
+          </div>
+          <div class="user-menu-item" onclick="viewOrders()">
+            <span>🍽️</span> Meus Pedidos
+          </div>
+          <div class="user-menu-divider"></div>
+          <div class="user-menu-item" onclick="logout()">
+            <span>🚪</span> Sair
+          </div>
+        </div>
+      </div>
+      <button class="btn cart-btn" id="cartButton">
+        🛒 Carrinho
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="btn" id="reserveTop" onclick="scrollToSection('#reservas')">Reservar</button>
+      <button class="btn" id="loginButton" onclick="openLoginModal()">Entrar</button>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+      <button class="btn" id="themeToggle" title="Alternar tema" aria-pressed="false">🌓</button>
+    </div>
+  </header>
+<div id="home" class="main-content"></div>
+  <!-- mobile menu (hidden by default) -->
+  <nav id="mobileMenu" style="display:none;background:var(--card);padding:12px;position:sticky;top:64px;z-index:999">
+    <a href="#sobre"  style="display:block;padding:8px 6px">Sobre</a>
+    <a href="#cardapio" src="/restaurante/cardapio.html", style="display:block;padding:8px 6px">Cardápio</a>
+    <a href="#galeria" style="display:block;padding:8px 6px">Galeria</a>
+    <a href="#video" style="display:block;padding:8px 6px">Vídeo</a>
+    <a href="#contato" style="display:block;padding:8px 6px">Contato</a>
+    <a href="#historico" style="display:block;padding:8px 6px">Histórico</a>
+    <div id="mobileLoginSection" style="display:block;padding:8px 6px">
+      <button class="btn" style="width:100%" onclick="openLoginModal()">Entrar</button>
+    </div>
+    <div id="mobileUserSection" style="display:none;padding:8px 6px">
+      <div style="padding:10px;border-bottom:1px solid var(--border-light)">
+        <strong id="mobileUserName">Usuário</strong>
+        <div class="muted" id="mobileUserEmail">user@example.com</div>
+      </div>
+      <a href="#" style="display:block;padding:8px 6px" onclick="openProfileModal()">Meu Perfil</a>
+      <a href="#" style="display:block;padding:8px 6px" onclick="viewReservations()">Minhas Reservas</a>
+      <a href="#" style="display:block;padding:8px 6px" onclick="viewOrders()">Meus Pedidos</a>
+      <a href="#" style="display:block;padding:8px 6px" onclick="logout()">Sair</a>
+    </div>
+  </nav>
+
+  <!-- Modal de Login -->
+  <div class="login-modal" id="loginModal">
+    <div class="login-content">
+      <div class="login-header">
+        <h3>Entrar no La Sabor</h3>
+        <button class="close-login" id="closeLogin">×</button>
+      </div>
+      
+      <div class="login-body">
+        <div class="login-tabs">
+          <div class="login-tab active" data-tab="login">Entrar</div>
+          <div class="login-tab" data-tab="register">Criar Conta</div>
+        </div>
+        
+        <!-- Formulário de Login -->
+        <form class="login-form active" id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="loginPassword">Senha</label>
+            <input type="password" id="loginPassword" placeholder="Sua senha" required>
+          </div>
+          
+          <div class="forgot-password">
+            <a href="#" onclick="forgotPassword()">Esqueci minha senha</a>
+          </div>
+          
+          <button type="button" class="login-btn" onclick="login()">Entrar</button>
+          
+          <div class="form-divider">ou</div>
+          
+          <div class="social-login">
+            <button type="button" class="social-btn" onclick="socialLogin('google')">
+              <span>🔍</span> Google
+            </button>
+            <button type="button" class="social-btn" onclick="socialLogin('facebook')">
+              <span>📘</span> Facebook
+            </button>
+          </div>
+        </form>
+        
+        <!-- Formulário de Registro -->
+        <form class="login-form" id="registerForm">
+          <div class="form-group">
+            <label for="registerName">Nome Completo</label>
+            <input type="text" id="registerName" placeholder="Seu nome completo" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerEmail">E-mail</label>
+            <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerPhone">Telefone</label>
+            <input type="tel" id="registerPhone" placeholder="(11) 99999-9999" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerPassword">Senha</label>
+            <input type="password" id="registerPassword" placeholder="Crie uma senha segura" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerConfirmPassword">Confirmar Senha</label>
+            <input type="password" id="registerConfirmPassword" placeholder="Digite a senha novamente" required>
+          </div>
+          
+          <button type="button" class="login-btn" onclick="register()">Criar Conta</button>
+          
+          <div class="form-divider">ou</div>
+          
+          <div class="social-login">
+            <button type="button" class="social-btn" onclick="socialLogin('google')">
+              <span>🔍</span> Google
+            </button>
+            <button type="button" class="social-btn" onclick="socialLogin('facebook')">
+              <span>📘</span> Facebook
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Perfil -->
+  <div class="profile-modal" id="profileModal">
+    <div class="profile-content">
+      <div class="profile-header">
+        <h3>Meu Perfil</h3>
+        <button class="close-profile" id="closeProfile">×</button>
+      </div>
+      
+      <div class="profile-body">
+        <div class="profile-avatar">
+          <div class="avatar-large" id="profileAvatar">
+            U
+            <div class="avatar-edit" onclick="changeAvatar()">✏️</div>
+          </div>
+          <h3 id="profileName">Usuário</h3>
+          <p class="muted" id="profileEmail">user@example.com</p>
+        </div>
+        
+        <div class="profile-tabs">
+          <div class="profile-tab active" data-tab="info">Informações</div>
+          <div class="profile-tab" data-tab="settings">Configurações</div>
+        </div>
+        
+        <!-- Formulário de Informações Pessoais -->
+        <form class="profile-form active" id="infoForm">
+          <div class="form-row-profile">
+            <div class="form-group">
+              <label for="profileFirstName">Nome</label>
+              <input type="text" id="profileFirstName" placeholder="Nome" value="Usuário">
+            </div>
+            <div class="form-group">
+              <label for="profileLastName">Sobrenome</label>
+              <input type="text" id="profileLastName" placeholder="Sobrenome" value="Exemplo">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="profileEmailInput">E-mail</label>
+            <input type="email" id="profileEmailInput" placeholder="seu@email.com" value="user@example.com">
+          </div>
+          
+          <div class="form-group">
+            <label for="profilePhone">Telefone</label>
+            <input type="tel" id="profilePhone" placeholder="(11) 99999-9999" value="(11) 99999-9999">
+          </div>
+          
+          <div class="form-group">
+            <label for="profileAddress">Endereço</label>
+            <input type="text" id="profileAddress" placeholder="Seu endereço completo">
+          </div>
+          
+          <div class="profile-actions">
+            <button type="button" class="cancel-btn" onclick="closeProfileModal()">Cancelar</button>
+            <button type="button" class="save-btn" onclick="saveProfile()">Salvar Alterações</button>
+          </div>
+        </form>
+        
+        <!-- Configurações -->
+        <div class="profile-form" id="settingsForm">
+          <div class="settings-section">
+            <h4>Preferências</h4>
+            
+            <div class="settings-item">
+              <div class="settings-info">
+                <div class="settings-name">Modo Escuro</div>
+                <div class="settings-desc">Ativar/desativar tema escuro</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            
+            <div class="settings-item">
+              <div class="settings-info">
+                <div class="settings-name">Notificações por E-mail</div>
+                <div class="settings-desc">Receber promoções e novidades</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="emailNotifications" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            
+            <div class="settings-item">
+              <div class="settings-info">
+                <div class="settings-name">Notificações por SMS</div>
+                <div class="settings-desc">Alertas sobre reservas e pedidos</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="smsNotifications" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="settings-section">
+            <h4>Privacidade</h4>
+            
+            <div class="settings-item">
+              <div class="settings-info">
+                <div class="settings-name">Perfil Público</div>
+                <div class="settings-desc">Permitir que outros vejam seu perfil</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="publicProfile">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="profile-actions">
+            <button type="button" class="cancel-btn" onclick="closeProfileModal()">Cancelar</button>
+            <button type="button" class="save-btn" onclick="saveSettings()">Salvar Configurações</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal do Carrinho -->
+  <div class="overlay" id="cartOverlay"></div>
+  <div class="cart-modal" id="cartModal">
+    <div class="cart-header">
+      <h3>Seu Carrinho</h3>
+      <button class="close-cart" id="closeCart">×</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="empty-cart" id="emptyCart">Seu carrinho está vazio</div>
+    </div>
+    <div class="cart-total">
+      <span>Total:</span>
+      <span id="cartTotalPrice">R$ 0,00</span>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn">Finalizar Pedido</button>
+  </div>
+
+  <!-- Modal de Pagamento -->
+  <div class="payment-modal" id="paymentModal">
+    <div class="payment-content">
+      <div class="payment-header">
+        <h3>Finalizar Pagamento</h3>
+        <button class="close-payment" id="closePayment">×</button>
+      </div>
+      
+      <div class="payment-body">
+        <!-- Resumo do pedido -->
+        <div class="order-summary">
+          <h4 style="margin: 0 0 10px 0;">Resumo do Pedido</h4>
+          <div id="orderSummaryItems"></div>
+          <div class="summary-total">
+            <span>Total:</span>
+            <span id="paymentTotal">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Formas de pagamento -->
+        <h4>Escolha a forma de pagamento:</h4>
+        
+        <div class="payment-method" data-method="pix">
+          <input type="radio" name="payment" value="pix" id="pix">
+          <div class="payment-icon">💸</div>
+          <div class="payment-details">
+            <div class="payment-name">PIX</div>
+            <div class="payment-desc">Pagamento instantâneo</div>
+          </div>
+        </div>
+
+        <div class="payment-method" data-method="credit">
+          <input type="radio" name="payment" value="credit" id="credit">
+          <div class="payment-icon">💳</div>
+          <div class="payment-details">
+            <div class="payment-name">Cartão de Crédito</div>
+            <div class="payment-desc">Visa, Mastercard, Elo</div>
+          </div>
+        </div>
+
+        <div class="payment-method" data-method="debit">
+          <input type="radio" name="payment" value="debit" id="debit">
+          <div class="payment-icon">💳</div>
+          <div class="payment-details">
+            <div class="payment-name">Cartão de Débito</div>
+            <div class="payment-desc">À vista no débito</div>
+          </div>
+        </div>
+
+        <div class="payment-method" data-method="money">
+          <input type="radio" name="payment" value="money" id="money">
+          <div class="payment-icon">💰</div>
+          <div class="payment-details">
+            <div class="payment-name">Dinheiro</div>
+            <div class="payment-desc">Pagamento na entrega</div>
+          </div>
+        </div>
+
+        <!-- Formulário PIX -->
+        <div class="payment-form" id="pixForm">
+          <h4>Pagamento via PIX</h4>
+          <p>Após confirmar, você receberá o QR Code para pagamento instantâneo.</p>
+        </div>
+
+        <!-- Formulário Cartão -->
+        
+          <div class="payment-form" id="cardForm">
+            <h4>Dados do Cartão</h4>
+            <div class="form-group">
+              <label for="cardNumber">Número do Cartão</label>
+              <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)">
+            </div>
+            <div class="form-group">
+              <label for="cardName">Nome no Cartão</label>
+              <input type="text" id="cardName" placeholder="Nome como está no cartão">
+            </div>
+            <div style="display: flex; gap: 15px;">
+              <div class="form-group" style="flex: 1;">
+                <label for="cardExpiry">Validade</label>
+                <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" oninput="formatExpiryDate(this)">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="cardCVV">CVV</label>
+                <input type="text" id="cardCVV" placeholder="123" maxlength="4">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cardInstallments">Parcelas</label>
+              <select id="cardInstallments">
+                <option value="1">1x de R$ 0,00 sem juros</option>
+                <!-- As opções serão preenchidas dinamicamente -->
+              </select>
+            </div>
+          </div>
+
+        <!-- Formulário Dinheiro -->
+        <div class="payment-form" id="moneyForm">
+          <h4>Pagamento em Dinheiro</h4>
+          <div class="form-group">
+            <label for="changeFor">Precisa de troco para quanto?</label>
+            <input type="text" id="changeFor" placeholder="Ex: R$ 100,00 (opcional)">
+          </div>
+          <p style="color: var(--muted); font-size: 0.9rem;">Se não precisar de troco, deixe em branco.</p>
+        </div>
+
+        <button class="pay-btn" id="confirmPayment">Confirmar Pagamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIX QR Code -->
+  <div class="pix-modal" id="pixModal">
+    <div class="pix-content">
+      <h3>🔥 PIX Gerado!</h3>
+      <p>Escaneie o QR Code ou copie a chave PIX:</p>
+      
+      <div class="pix-qr" id="pixQR">
+        <!-- QR Code será inserido aqui -->
+      </div>
+      
+      <div class="pix-info">
+        <strong>Chave PIX:</strong>
+        <div class="pix-key" id="pixKey">
+          pix@lasabor.com.br
+        </div>
+        <button class="copy-btn" onclick="copyPixKey()">📋 Copiar Chave</button>
+        <button class="copy-btn" onclick="copyPixCode()">📋 Copiar Código</button>
+      </div>
+      
+      <div class="timer" id="pixTimer">⏰ Válido por: 15:00</div>
+      
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Valor: <strong id="pixValue">R$ 0,00</strong><br>
+        Após o pagamento, seu pedido será automaticamente confirmado.
+      </p>
+      
+      <button class="close-pix" onclick="closePixModal()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação de Reserva -->
+  <div class="reservation-modal" id="reservationModal">
+    <div class="reservation-content">
+      <div class="reservation-icon">✅</div>
+      <h2>Reserva Confirmada!</h2>
+      <p>Sua reserva foi realizada com sucesso. Aguardamos sua visita!</p>
+      
+      <div class="reservation-details">
+        <div class="reservation-detail">
+          <span>Nome:</span>
+          <span id="reservationName"></span>
+        </div>
+        <div class="reservation-detail">
+          <span>Data:</span>
+          <span id="reservationDate"></span>
+        </div>
+        <div class="reservation-detail">
+          <span>Horário:</span>
+          <span id="reservationTime"></span>
+        </div>
+        <div class="reservation-detail">
+          <span>Pessoas:</span>
+          <span id="reservationPeople"></span>
+        </div>
+        <div class="reservation-detail">
+          <span>Telefone:</span>
+          <span id="reservationPhone"></span>
+        </div>
+      </div>
+      
+      <div class="reservation-code" id="reservationCode"></div>
+      
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Cancelamento gratuito até 2h antes do horário reservado.
+      </p>
+      
+      <button class="close-reservation" onclick="closeReservationModal()">Entendido</button>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" aria-label="Área principal">
+    <div class="hero-card" role="region" aria-labelledby="hero-title">
+      <div class="section-title">
+        <div class="badge">Novo</div>
+        <div>
+          <h2 id="hero-title">Sabores da estação • Menu degustação</h2>
+          <p class="muted">Pratos preparados com ingredientes locais e técnicas contemporâneas. Experiência gastronômica em 5 tempos.</p>
+        </div>
+      </div>
+
+      <p class="muted">Horário: Ter–Dom • 12:00–15:00 & 19:00–23:00</p>
+
+      <div class="hero-cta">
+        <button class="btn" onclick="scrollToSection('#reservas')">Reservar mesa</button>
+        <a class="pill" href="#cardapio" style="text-decoration:none;color:inherit">Ver Cardápio</a>
+      </div>
+
+      <div style="margin-top:18px" class="muted">
+        <strong>Destaque:</strong> Menu vegetariano disponível • Opções sem glúten
+      </div>
+    </div>
+
+    <aside class="quick-reserve" role="region" aria-labelledby="reserve-title" id="reservas">
+      <h3 id="reserve-title">Reserva Rápida</h3>
+      <form id="quickForm" onsubmit="handleReserve(event)" aria-label="Formulário de reserva rápida">
+        <div class="form-row">
+          <input type="text" name="nome" id="nome" placeholder="Seu nome" required aria-required="true">
+          <input type="tel" name="telefone" id="telefone" placeholder="Telefone" required aria-required="true">
+        </div>
+        <div class="form-row">
+          <input type="date" name="data" id="data" required>
+          <select name="horario" id="horario" required>
+            <option value="12:00">12:00</option>
+            <option value="12:30">12:30</option>
+            <option value="13:00">13:00</option>
+            <option value="13:30">13:30</option>
+            <option value="14:00">14:00</option>
+            <option value="14:30">14:30</option>
+            <option value="19:00">19:00</option>
+            <option value="19:30">19:30</option>
+            <option value="20:00">20:00</option>
+            <option value="20:30">20:30</option>
+            <option value="21:00">21:00</option>
+            <option value="21:30">21:30</option>
+            <option value="22:00">22:00</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <select name="pessoas" id="pessoas" required>
+            <option value="1">1 pessoa</option>
+            <option value="2">2 pessoas</option>
+            <option value="3">3 pessoas</option>
+            <option value="4" selected>4 pessoas</option>
+            <option value="5">5 pessoas</option>
+            <option value="6">6+ pessoas</option>
+          </select>
+        </div>
+        <button class="reserve-btn" type="submit">Confirmar reserva</button>
+      </form>
+      <p class="muted" style="margin-top:10px;font-size:0.95rem">Cancelamento gratuito até 2h antes.</p>
+    </aside>
+  </section>
+
+  <!-- About & menu preview -->
+  <div class="section-grid" id="sobre">
+    <div class="about" role="region" aria-labelledby="sobre-title">
+      <div class="section-title"><h3 id="sobre-title">Sobre o La Sabor</h3></div>
+      <p class="muted">Local aconchegante que une tradição e técnicas modernas. Ingredientes locais, carta de vinhos selecionada e atendimento atento.</p>
+
+      <h4 style="margin-top:14px">Nossa filosofia</h4>
+      <p class="muted">Valorizamos produtores locais, sustentabilidade и pratos que contam histórias. Experimente o menu degustação preparado pelo Chef Rodrigo.</p>
+
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <div style="min-width:160px;background:var(--summary-bg-light);padding:12px;border-radius:10px;box-shadow:var(--shadow)">
+          <strong>Reservas</strong><div class="muted" style="font-size:0.9rem">Ter–Dom • 12:00–23:00</div>
+        </div>
+        <div style="min-width:160px;background:var(--summary-bg-light);padding:12px;border-radius:10px;box-shadow:var(--shadow)">
+          <strong>Delivery</strong><div class="muted" style="font-size:0.9rem">Via parceiros • 19:00–22:30</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="menu-preview" role="region" aria-labelledby="pedido-title" id="cardapio">
+      <div class="section-title"><h3 id="pedido-title">Peça Online</h3></div>
+      <div class="menu-list" aria-live="polite">
+        <!-- Exemplo de prato com botão de compra -->
+        <div class="dish">
+          <img src="https://images.unsplash.com/photo-1546069901-eacef0df6022?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=3f8b8d0b2ee1a5e2fd9f5b0c2aa8c0ea" alt="Risoto">
+          <div class="info">
+            <h4>Risoto de cogumelos</h4>
+            <p class="muted">Arborio, mix de cogumelos, parmigiano.</p>
+          </div>
+          <div class="price">R$ 48</div>
+          <button class="btn add-to-cart" data-id="1" data-nome="Risoto de cogumelos" data-preco="48" data-imagem="https://images.unsplash.com/photo-1546069901-eacef0df6022?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=3f8b8d0b2ee1a5e2fd9f5b0c2aa8c0ea">Adicionar</button>
+        </div>
+
+        <div class="dish">
+          <img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2c5a7d4f3b6f77a6a9b7b3a5a4f3c6b1" alt="Steak">
+          <div class="info">
+            <h4>Steak com manteiga de ervas</h4>
+            <p class="muted">Corte Angus, legumes da estação.</p>
+          </div>
+          <div class="price">R$ 72</div>
+          <button class="btn add-to-cart" data-id="2" data-nome="Steak com manteiga de ervas" data-preco="72" data-imagem="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2c5a7d4f3b6f77a6a9b7b3a5a4f3c6b1">Adicionar</button>
+        </div>
+
+        <div class="dish">
+          <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=7b91d14c364e921f891635f6d1d2a8a5" alt="Pizza">
+          <div class="info">
+            <h4>Pizza Margherita</h4>
+            <p class="muted">Massa fina, molho de tomate, muçarela e manjericão.</p>
+          </div>
+          <div class="price">R$ 42</div>
+          <button class="btn add-to-cart" data-id="3" data-nome="Pizza Margherita" data-preco="42" data-imagem="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=7b91d14c364e921f891635f6d1d2a8a5">Adicionar</button>
+        </div>
+
+        <div class="dish">
+          <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=9b4d7b6d7b6d7b6d7b6d7b6d7b6d7b6d" alt="Salada">
+          <div class="info">
+            <h4>Salada Caesar</h4>
+            <p class="muted">Alface romana, croutons, parmesão e molho caesar.</p>
+          </div>
+          <div class="price">R$ 36</div>
+          <button class="btn add-to-cart" data-id="4" data-nome="Salada Caesar" data-preco="36" data-imagem="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=9b4d7b6d7b6d7b6d7b6d7b6d7b6d7b6d">Adicionar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Gallery row -->
+    <div class="gallery" id="galeria" style="grid-column:1/-1">
+      <img src="https://tse1.mm.bing.net/th/id/OIP.EfZWp5kVBogThVO2O8XM4AHaE8?pid=Api&P=0&h=180" alt="Prato 1">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=def" alt="Prato 2">
+      <img src="https://images.unsplash.com/photo-1544986581-efac024faf62?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=ghi" alt="Ambiente 1">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=jkl" alt="Ambiente 2">
+    </div>
+  </div>
+
+  <!-- Video local (substitua src) -->
+  <div class="section-grid" style="max-width:1000px;margin-top:6px">
+    <div class="video-wrap" id="video">
+      <div class="section-title"><h3>Conheça nossa cozinha</h3></div>
+      <!-- Substitua 'cozinha.mp4' pelo arquivo local correto -->
+      <iframe width="560" height="315" 
+            src="https://www.youtube.com/embed/xPPLbEFbCAo?si=C1_6bQLSM5GaYD5q" title="YouTube video player" 
+            frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+    </iframe>
+    </div>
+  </div>
+
+  <!-- Seção de Histórico de Reservas -->
+  <div class="section-grid" id="historico">
+    <div class="reservation-history">
+      <div class="history-header">
+        <h3>Histórico de Reservas</h3>
+        <button class="view-history-btn" onclick="loadReservationHistory()">Atualizar</button>
+      </div>
+      
+      <div class="history-list" id="historyList">
+        <div class="empty-history" id="emptyHistory">Nenhuma reserva encontrada</div>
+      </div>
+    </div>
+  </div>
+  <!-- Adicionar após a seção de histórico de reservas -->
+<div class="section-grid" id="pedidos">
+  <div class="reservation-history">
+    <div class="history-header">
+      <h3>Histórico de Pedidos</h3>
+      <button class="view-history-btn" onclick="loadOrderHistory()">Atualizar</button>
+    </div>
+    
+    <div class="history-list" id="orderList">
+      <div class="empty-history" id="emptyOrders">Nenhum pedido encontrado</div>
+    </div>
+  </div>
+</div>
+
+  <!-- Contact & map -->
+  <section class="contact" id="contato" aria-label="Contato e localização">
+    <div class="info">
+      <h3>Contato</h3>
+      <p class="muted">Rua Exemplo, 123 — Centro • Cidade • Estado</p>
+      <p class="muted">Telefone: (11) 99999-9999 • Email: contato@lasabor.com</p>
+      <p style="margin-top:10px">Horário: Ter–Dom 12:00–15:00 | 19:00–23:00</p>
+      <div style="margin-top:12px">
+        <a class="pill" href="tel:+5511999999999" style="text-decoration:none;color:inherit">Ligar agora</a>
+      </div>
+    </div>
+
+    <div class="map">
+      <!-- Exemplo embed do Google Maps (substitua src por um embed real do seu endereço) -->
+      <iframe class="map" loading="lazy" title="Mapa do La Sabor"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.123456789!2d-46.633308!3d-23.55052!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59bb!2sExemplo!5e0!3m2!1spt-BR!2sbr!4v0000000000000"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div><strong>La Sabor</strong> — Sabores que contam histórias</div>
+    <div class="socials" aria-hidden="false" role="group" aria-label="Redes sociais">
+      <a class="pill" href="#" style="text-decoration:none;color:inherit">Instagram</a>
+      <a class="pill" href="#" style="text-decoration:none;color:inherit">Facebook</a>
+      <a class="pill" href="#" style="text-decoration:none;color:inherit">WhatsApp</a>
+    </div>
+    <div style="margin-top:10px;font-size:0.95rem">© <span id="year"></span> La Sabor — Todos os direitos reservados</div>
+  </footer>
+<div>
+  <script>
+    // Carrinho de compras
+    let cart = [];
+    const cartModal = document.getElementById('cartModal');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const cartButton = document.getElementById('cartButton');
+    const closeCart = document.getElementById('closeCart');
+    const cartItems = document.getElementById('cartItems');
+    const emptyCart = document.getElementById('emptyCart');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotalPrice = document.getElementById('cartTotalPrice');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    // Elementos do modal de pagamento
+    const paymentModal = document.getElementById('paymentModal');
+    const closePayment = document.getElementById('closePayment');
+    const paymentMethods = document.querySelectorAll('.payment-method');
+    const paymentForms = document.querySelectorAll('.payment-form');
+    const confirmPayment = document.getElementById('confirmPayment');
+    const orderSummaryItems = document.getElementById('orderSummaryItems');
+    const paymentTotal = document.getElementById('paymentTotal');
+
+    // Elementos do modal PIX
+    const pixModal = document.getElementById('pixModal');
+    let pixTimer = null;
+
+    // Elementos do modal de reserva
+    const reservationModal = document.getElementById('reservationModal');
+
+    // Elementos do modal de login
+    const loginModal = document.getElementById('loginModal');
+    const closeLogin = document.getElementById('closeLogin');
+    const loginButton = document.getElementById('loginButton');
+    const loginTabs = document.querySelectorAll('.login-tab');
+    const loginForms = document.querySelectorAll('.login-form');
+
+    // Elementos do perfil do usuário
+    const userProfile = document.getElementById('userProfile');
+    const userMenu = document.getElementById('userMenu');
+    const userAvatar = document.getElementById('userAvatar');
+    const userName = document.getElementById('userName');
+    const userEmail = document.getElementById('userEmail');
+    const mobileLoginSection = document.getElementById('mobileLoginSection');
+    const mobileUserSection = document.getElementById('mobileUserSection');
+    const mobileUserName = document.getElementById('mobileUserName');
+    const mobileUserEmail = document.getElementById('mobileUserEmail');
+
+    // Elementos do modal de perfil
+    const profileModal = document.getElementById('profileModal');
+    const closeProfile = document.getElementById('closeProfile');
+    const profileTabs = document.querySelectorAll('.profile-tab');
+    const profileForms = document.querySelectorAll('.profile-form');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+
+    // Botão de tema
+    const themeToggle = document.getElementById('themeToggle');
+
+    // Toast de notificação
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+      // Definir ano atual no footer
+      document.getElementById('year').textContent = new Date().getFullYear();
+      
+      // Verificar se usuário está logado
+      checkLoginStatus();
+      
+      // Inicializar tema
+      initTheme();
+      
+      // Carregar carrinho do localStorage
+      loadCartFromStorage();
+      
+      // Carregar histórico de reservas
+      loadReservationHistory();
+      
+      // Adicionar event listeners
+      initEventListeners();
+    });
+
+    // Inicializar event listeners
+    function initEventListeners() {
+      // Toggle do menu mobile
+      document.getElementById('menuToggle').addEventListener('click', toggleMobileMenu);
+      
+      // Fechar modais ao clicar no overlay
+      document.querySelectorAll('.overlay').forEach(overlay => {
+        overlay.addEventListener('click', function() {
+          closeAllModals();
+        });
+      });
+      
+      // Alternar entre abas de login
+      loginTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.dataset.tab;
+          switchLoginTab(tabName);
+        });
+      });
+      
+      // Alternar entre abas de perfil
+      profileTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.dataset.tab;
+          switchProfileTab(tabName);
+        });
+      });
+      
+      // Fechar modais
+      closeLogin.addEventListener('click', closeLoginModal);
+      closeProfile.addEventListener('click', closeProfileModal);
+      
+      // Botão de tema
+      themeToggle.addEventListener('click', toggleTheme);
+      
+      // Adicionar produtos ao carrinho
+      document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+          const id = this.dataset.id;
+          const nome = this.dataset.nome;
+          const preco = parseFloat(this.dataset.preco);
+          const imagem = this.dataset.imagem;
+          
+          addToCart(id, nome, preco, imagem);
+        });
+      });
+      
+      // Abrir carrinho
+      cartButton.addEventListener('click', openCart);
+      
+      // Fechar carrinho
+      closeCart.addEventListener('click', closeCartModal);
+      
+      // Finalizar compra
+      checkoutBtn.addEventListener('click', openPaymentModal);
+      
+      // Fechar pagamento
+      closePayment.addEventListener('click', closePaymentModal);
+      
+      // Selecionar método de pagamento
+      paymentMethods.forEach(method => {
+        method.addEventListener('click', function() {
+          selectPaymentMethod(this.dataset.method);
+        });
+      });
+      
+      // Confirmar pagamento
+      confirmPayment.addEventListener('click', processPayment);
+    }
+
+    // Mostrar toast de notificação
+    function showToast(message, type = 'success') {
+      toastMessage.textContent = message;
+      toast.className = `toast ${type}`;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Alternar tema
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('darkMode', isDark);
+      updateThemeButton(isDark);
+    }
+
+    // Inicializar tema
+    function initTheme() {
+      const savedTheme = localStorage.getItem('darkMode');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'true' : prefersDark;
+      
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+      }
+      
+      updateThemeButton(isDark);
+      
+      // Atualizar toggle nas configurações
+      const darkModeToggle = document.getElementById('darkModeToggle');
+      if (darkModeToggle) {
+        darkModeToggle.checked = isDark;
+      }
+    }
+
+    // Atualizar botão de tema
+    function updateThemeButton(isDark) {
+      themeToggle.textContent = isDark ? '☀️' : '🌓';
+      themeToggle.setAttribute('aria-pressed', isDark);
+    }
+
+    // Alternar menu mobile
+    function toggleMobileMenu() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      const isExpanded = mobileMenu.style.display === 'block';
+      
+      mobileMenu.style.display = isExpanded ? 'none' : 'block';
+      document.getElementById('menuToggle').setAttribute('aria-expanded', !isExpanded);
+    }
+
+    // Função para abrir modal de login
+    function openLoginModal() {
+      loginModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Função para fechar modal de login
+    function closeLoginModal() {
+      loginModal.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Alternar entre abas de login
+    function switchLoginTab(tabName) {
+      // Ativar aba clicada
+      loginTabs.forEach(t => t.classList.remove('active'));
+      document.querySelector(`.login-tab[data-tab="${tabName}"]`).classList.add('active');
+      
+      // Mostrar formulário correspondente
+      loginForms.forEach(form => form.classList.remove('active'));
+      document.getElementById(`${tabName}Form`).classList.add('active');
+    }
+
+    // Alternar entre abas de perfil
+    function switchProfileTab(tabName) {
+      // Ativar aba clicada
+      profileTabs.forEach(t => t.classList.remove('active'));
+      document.querySelector(`.profile-tab[data-tab="${tabName}"]`).classList.add('active');
+      
+      // Mostrar formulário correspondente
+      profileForms.forEach(form => form.classList.remove('active'));
+      document.getElementById(`${tabName}Form`).classList.add('active');
+    }
+
+    // Abrir modal de perfil
+    function openProfileModal() {
+      // Carregar dados do usuário
+      const userData = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      // Preencher formulário
+      if (userData.name) {
+        const names = userData.name.split(' ');
+        document.getElementById('profileFirstName').value = names[0] || '';
+        document.getElementById('profileLastName').value = names.slice(1).join(' ') || '';
+        document.getElementById('profileEmailInput').value = userData.email || '';
+        document.getElementById('profilePhone').value = userData.phone || '';
+        document.getElementById('profileAddress').value = userData.address || '';
+        
+        // Atualizar avatar e nome
+        profileAvatar.textContent = userData.avatar || 'U';
+        profileName.textContent = userData.name || 'Usuário';
+        profileEmail.textContent = userData.email || 'user@example.com';
+      }
+      
+      // Carregar configurações salvas
+      loadSettings();
+      
+      profileModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      userMenu.classList.remove('open');
+    }
+
+    // Fechar modal de perfil
+    function closeProfileModal() {
+      profileModal.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Carregar configurações
+    function loadSettings() {
+      const settings = JSON.parse(localStorage.getItem('userSettings') || '{}');
+      
+      document.getElementById('darkModeToggle').checked = settings.darkMode || false;
+      document.getElementById('emailNotifications').checked = settings.emailNotifications !== false;
+      document.getElementById('smsNotifications').checked = settings.smsNotifications !== false;
+      document.getElementById('publicProfile').checked = settings.publicProfile || false;
+    }
+
+    // Salvar configurações
+    function saveSettings() {
+      const settings = {
+        darkMode: document.getElementById('darkModeToggle').checked,
+        emailNotifications: document.getElementById('emailNotifications').checked,
+        smsNotifications: document.getElementById('smsNotifications').checked,
+        publicProfile: document.getElementById('publicProfile').checked
+      };
+      
+      localStorage.setItem('userSettings', JSON.stringify(settings));
+      
+      // Aplicar modo escuro imediatamente se alterado
+      if (settings.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      localStorage.setItem('darkMode', settings.darkMode);
+      updateThemeButton(settings.darkMode);
+      
+      showToast('Configurações salvas com sucesso!');
+      closeProfileModal();
+    }
+
+    // Salvar perfil
+    function saveProfile() {
+      const firstName = document.getElementById('profileFirstName').value;
+      const lastName = document.getElementById('profileLastName').value;
+      const email = document.getElementById('profileEmailInput').value;
+      const phone = document.getElementById('profilePhone').value;
+      const address = document.getElementById('profileAddress').value;
+      
+      if (!firstName || !email) {
+        showToast('Por favor, preencha pelo menos o nome e e-mail.', 'error');
+        return;
+      }
+      
+      const userData = {
+        name: `${firstName} ${lastName}`.trim(),
+        email: email,
+        phone: phone,
+        address: address,
+        avatar: firstName.charAt(0).toUpperCase()
+      };
+      
+      // Salvar dados do usuário
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      // Atualizar interface
+      updateUserInterface(userData);
+      
+      showToast('Perfil atualizado com sucesso!');
+      closeProfileModal();
+    }
+
+    // Alterar avatar
+    function changeAvatar() {
+      showToast('Funcionalidade de alteração de avatar em desenvolvimento!', 'warning');
+      // Em uma implementação real, isso permitiria fazer upload de uma imagem
+    }
+
+    // Alternar modo escuro
+    function toggleDarkMode(enabled) {
+      if (enabled) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      localStorage.setItem('darkMode', enabled);
+      updateThemeButton(enabled);
+    }
+
+    // Login do usuário
+    function login() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      // Validação simples
+      if (!email || !password) {
+        showToast('Por favor, preencha todos os campos.', 'error');
+        return;
+      }
+      
+      // Simular autenticação (em um sistema real, isso seria uma chamada API)
+      const userData = {
+        name: email.split('@')[0],
+        email: email,
+        avatar: email.charAt(0).toUpperCase()
+      };
+      
+      // Salvar dados do usuário
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('isLoggedIn', 'true');
+      
+      // Atualizar interface
+      updateUserInterface(userData);
+      
+      // Fechar modal
+      closeLoginModal();
+      
+      // Mensagem de boas-vindas
+      showToast(`Bem-vindo(a) de volta, ${userData.name}!`);
+    }
+
+    // Registro de novo usuário
+    function register() {
+      const name = document.getElementById('registerName').value;
+      const email = document.getElementById('registerEmail').value;
+      const phone = document.getElementById('registerPhone').value;
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+      
+      // Validação
+      if (!name || !email || !phone || !password || !confirmPassword) {
+        showToast('Por favor, preencha todos os campos.', 'error');
+        return;
+      }
+      
+      if (password !== confirmPassword) {
+        showToast('As senhas não coincidem.', 'error');
+        return;
+      }
+      
+      // Simular registro (em um sistema real, isso seria uma chamada API)
+      const userData = {
+        name: name,
+        email: email,
+        phone: phone,
+        avatar: name.charAt(0).toUpperCase()
+      };
+      
+      // Salvar dados do usuário
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('isLoggedIn', 'true');
+      
+      // Atualizar interface
+      updateUserInterface(userData);
+      
+      // Fechar modal
+      closeLoginModal();
+      
+      // Mensagem de boas-vindas
+      showToast(`Conta criada com sucesso! Bem-vindo(a) ao La Sabor, ${name}!`);
+    }
+
+    // Login com redes sociais (simulado)
+    function socialLogin(provider) {
+      // Simular login social
+      const randomName = provider === 'google' ? 'Usuário Google' : 'Usuário Facebook';
+      const randomEmail = provider === 'google' ? 'usuario.google@example.com' : 'usuario.facebook@example.com';
+      
+      const userData = {
+        name: randomName,
+        email: randomEmail,
+        avatar: randomName.charAt(0).toUpperCase()
+      };
+      
+      // Salvar dados do usuário
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('isLoggedIn', 'true');
+      
+      // Atualizar interface
+      updateUserInterface(userData);
+      
+      // Fechar modal
+      closeLoginModal();
+      
+      // Mensagem de boas-vindas
+      showToast(`Login com ${provider} realizado com sucesso! Bem-vindo(a), ${randomName}!`);
+    }
+
+    // Recuperação de senha
+    function forgotPassword() {
+      const email = document.getElementById('loginEmail').value;
+      
+      if (!email) {
+        showToast('Por favor, informe seu e-mail para redefinir a senha.', 'error');
+        return;
+      }
+      
+      showToast(`Instruções para redefinição de senha enviadas para: ${email}`);
+    }
+
+    // Atualizar interface com dados do usuário
+    function updateUserInterface(userData) {
+      // Atualizar elementos da interface
+      userAvatar.textContent = userData.avatar;
+      userName.textContent = userData.name;
+      userEmail.textContent = userData.email;
+      mobileUserName.textContent = userData.name;
+      mobileUserEmail.textContent = userData.email;
+      
+      // Mostrar perfil do usuário e esconder botão de login
+      userProfile.style.display = 'flex';
+      loginButton.style.display = 'none';
+      mobileLoginSection.style.display = 'none';
+      mobileUserSection.style.display = 'block';
+    }
+
+    // Verificar se usuário está logado ao carregar a página
+    function checkLoginStatus() {
+      const isLoggedIn = localStorage.getItem('isLoggedIn');
+      const userData = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (isLoggedIn === 'true' && userData) {
+        updateUserInterface(userData);
+      }
+    }
+
+    // Alternar menu do usuário
+    userProfile.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userMenu.classList.toggle('open');
+    });
+
+    // Fechar menu do usuário ao clicar fora
+    document.addEventListener('click', () => {
+      userMenu.classList.remove('open');
+    });
+
+    // Visualizar reservas
+    function viewReservations() {
+      scrollToSection('#historico');
+      userMenu.classList.remove('open');
+    }
+
+    // Visualizar pedidos
+    function viewOrders() {
+      showToast('Abrindo histórico de pedidos...', 'warning');
+      // Em uma implementação real, isso redirecionaria para a página de pedidos
+    }
+
+    // Logout
+    function logout() {
+      // Limpar dados de login
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('user');
+      
+      // Restaurar interface
+      userProfile.style.display = 'none';
+      loginButton.style.display = 'inline-block';
+      mobileLoginSection.style.display = 'block';
+      mobileUserSection.style.display = 'none';
+      
+      // Fechar menu
+      userMenu.classList.remove('open');
+      
+      // Mensagem de confirmação
+      showToast('Logout realizado com sucesso. Volte sempre!');
+    }
+
+    // Fechar todos os modais
+    function closeAllModals() {
+      closeLoginModal();
+      closeProfileModal();
+      closeCartModal();
+      closePaymentModal();
+      // Adicione outros modais aqui conforme necessário
+    }
+
+    // Funções do carrinho de compras
+    function addToCart(id, nome, preco, imagem) {
+      // Verificar se o item já está no carrinho
+      const existingItem = cart.find(item => item.id === id);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          id,
+          nome,
+          preco,
+          imagem,
+          quantity: 1
+        });
+      }
+      
+      // Atualizar interface do carrinho
+      updateCartUI();
+      
+      // Salvar carrinho no localStorage
+      saveCartToStorage();
+      
+      // Mostrar mensagem de sucesso
+      showToast(`${nome} adicionado ao carrinho!`);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCartUI();
+      saveCartToStorage();
+    }
+
+    function updateQuantity(id, change) {
+      const item = cart.find(item => item.id === id);
+      if (item) {
+        item.quantity += change;
+        
+        if (item.quantity <= 0) {
+          removeFromCart(id);
+        } else {
+          updateCartUI();
+          saveCartToStorage();
+        }
+      }
+    }
+
+    function updateCartUI() {
+      // Atualizar contador do carrinho
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      cartCount.textContent = totalItems;
+      
+      // Atualizar lista de itens
+      if (cart.length === 0) {
+        emptyCart.style.display = 'block';
+        cartItems.innerHTML = '';
+        checkoutBtn.disabled = true;
+      } else {
+        emptyCart.style.display = 'none';
+        
+        let itemsHTML = '';
+        let totalPrice = 0;
+        
+        cart.forEach(item => {
+          const itemTotal = item.preco * item.quantity;
+          totalPrice += itemTotal;
+          
+          itemsHTML += `
+            <div class="cart-item">
+              <img src="${item.imagem}" alt="${item.nome}" width="50" height="50" style="border-radius: 8px; object-fit: cover;">
+              <div class="cart-item-info">
+                <div class="cart-item-name">${item.nome}</div>
+                <div class="cart-item-price">R$ ${item.preco.toFixed(2)}</div>
+              </div>
+              <div class="cart-item-quantity">
+                <button class="quantity-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
+                <span>${item.quantity}</span>
+                <button class="quantity-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+              </div>
+              <button class="quantity-btn" onclick="removeFromCart('${item.id}')" style="background: var(--error); color: white;">×</button>
+            </div>
+          `;
+        });
+        
+        cartItems.innerHTML = itemsHTML;
+        cartTotalPrice.textContent = `R$ ${totalPrice.toFixed(2)}`;
+        checkoutBtn.disabled = false;
+      }
+    }
+
+    function openCart() {
+      cartModal.classList.add('open');
+      cartOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCartModal() {
+      cartModal.classList.remove('open');
+      cartOverlay.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    }
+
+    function saveCartToStorage() {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function loadCartFromStorage() {
+      const savedCart = localStorage.getItem('cart');
+      if (savedCart) {
+        cart = JSON.parse(savedCart);
+        updateCartUI();
+      }
+    }
+
+    function openPaymentModal() {
+      if (cart.length === 0) {
+        showToast('Seu carrinho está vazio!', 'error');
+        return;
+      }
+      
+      // Preencher resumo do pedido
+      let summaryHTML = '';
+      let totalPrice = 0;
+      
+      cart.forEach(item => {
+        const itemTotal = item.preco * item.quantity;
+        totalPrice += itemTotal;
+        
+        summaryHTML += `
+          <div class="summary-item">
+            <span>${item.quantity}x ${item.nome}</span>
+            <span>R$ ${itemTotal.toFixed(2)}</span>
+          </div>
+        `;
+      });
+      
+      orderSummaryItems.innerHTML = summaryHTML;
+      paymentTotal.textContent = `R$ ${totalPrice.toFixed(2)}`;
+      
+      // Abrir modal de pagamento
+      paymentModal.classList.add('open');
+      closeCartModal();
+    }
+
+    function closePaymentModal() {
+      paymentModal.classList.remove('open');
+    }
+
+    function selectPaymentMethod(method) {
+      // Remover seleção de todos os métodos
+      paymentMethods.forEach(m => m.classList.remove('selected'));
+      
+      // Selecionar método clicado
+      document.querySelector(`.payment-method[data-method="${method}"]`).classList.add('selected');
+      
+      // Mostrar formulário correspondente
+      paymentForms.forEach(form => form.classList.remove('active'));
+      document.getElementById(`${method}Form`).classList.add('active');
+    }
+
+    function processPayment() {
+      const selectedMethod = document.querySelector('.payment-method.selected');
+      
+      if (!selectedMethod) {
+        showToast('Selecione uma forma de pagamento.', 'error');
+        return;
+      }
+      
+      const method = selectedMethod.dataset.method;
+      
+      if (method === 'pix') {
+        // Simular pagamento PIX
+        openPixModal();
+      } else {
+        // Simular pagamento bem-sucedido
+        showToast('Pagamento processado com sucesso! Pedido confirmado.', 'success');
+        closePaymentModal();
+        
+        // Limpar carrinho
+        cart = [];
+        updateCartUI();
+        saveCartToStorage();
+      }
+    }
+
+    function openPixModal() {
+      const totalPrice = cart.reduce((total, item) => total + (item.preco * item.quantity), 0);
+      
+      document.getElementById('pixValue').textContent = `R$ ${totalPrice.toFixed(2)}`;
+      pixModal.classList.add('open');
+      
+      // Iniciar contador regressivo
+      let timeLeft = 15 * 60; // 15 minutos em segundos
+      const timerElement = document.getElementById('pixTimer');
+      
+      if (pixTimer) clearInterval(pixTimer);
+      
+      pixTimer = setInterval(() => {
+        timeLeft--;
+        
+        if (timeLeft <= 0) {
+          clearInterval(pixTimer);
+          closePixModal();
+          showToast('Tempo para pagamento PIX expirado.', 'error');
+          return;
+        }
+        
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        
+        timerElement.textContent = `⏰ Válido por: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function closePixModal() {
+      pixModal.classList.remove('open');
+      if (pixTimer) clearInterval(pixTimer);
+    }
+
+    function copyPixKey() {
+      navigator.clipboard.writeText('pix@lasabor.com.br');
+      showToast('Chave PIX copiada!');
+    }
+
+    function copyPixCode() {
+      navigator.clipboard.writeText('00020126580014br.gov.bcb.pix0136pix@lasabor.com.br5204000053039865406100.005802BR5913Restaurante6008Sao Paulo62290525mpqr12345678901234567890163040C35');
+      showToast('Código PIX copiado!');
+    }
+
+    // Funções de reserva
+    function handleReserve(event) {
+      event.preventDefault();
+      
+      const nome = document.getElementById('nome').value;
+      const telefone = document.getElementById('telefone').value;
+      const data = document.getElementById('data').value;
+      const horario = document.getElementById('horario').value;
+      const pessoas = document.getElementById('pessoas').value;
+      
+      // Validar data (não permitir datas passadas)
+      const today = new Date().toISOString().split('T')[0];
+      if (data < today) {
+        showToast('Por favor, selecione uma data futura.', 'error');
+        return;
+      }
+      
+      // Criar objeto de reserva
+      const reserva = {
+        id: Date.now(),
+        nome,
+        telefone,
+        data,
+        horario,
+        pessoas,
+        status: 'confirmed',
+        dataCriacao: new Date().toISOString()
+      };
+      
+      // Salvar reserva
+      saveReservation(reserva);
+      
+      // Mostrar modal de confirmação
+      showReservationConfirmation(reserva);
+      
+      // Limpar formulário
+      document.getElementById('quickForm').reset();
+      
+      // Atualizar histórico
+      loadReservationHistory();
+    }
+
+    function saveReservation(reserva) {
+      let reservas = JSON.parse(localStorage.getItem('reservations') || '[]');
+      reservas.push(reserva);
+      localStorage.setItem('reservations', JSON.stringify(reservas));
+    }
+
+    function showReservationConfirmation(reserva) {
+      // Formatando a data para exibição
+      const dataObj = new Date(reserva.data);
+      const dataFormatada = dataObj.toLocaleDateString('pt-BR');
+      
+      // Preencher detalhes da reserva
+      document.getElementById('reservationName').textContent = reserva.nome;
+      document.getElementById('reservationDate').textContent = dataFormatada;
+      document.getElementById('reservationTime').textContent = reserva.horario;
+      document.getElementById('reservationPeople').textContent = `${reserva.pessoas} ${reserva.pessoas > 1 ? 'pessoas' : 'pessoa'}`;
+      document.getElementById('reservationPhone').textContent = reserva.telefone;
+      document.getElementById('reservationCode').textContent = `RSV-${reserva.id.toString().slice(-6)}`;
+      
+      // Mostrar modal
+      reservationModal.classList.add('open');
+      
+      // Mostrar toast de confirmação
+      showToast('Reserva confirmada com sucesso!');
+    }
+
+    function closeReservationModal() {
+      reservationModal.classList.remove('open');
+    }
+
+    function loadReservationHistory() {
+      const reservas = JSON.parse(localStorage.getItem('reservations') || '[]');
+      const historyList = document.getElementById('historyList');
+      const emptyHistory = document.getElementById('emptyHistory');
+      
+      if (reservas.length === 0) {
+        emptyHistory.style.display = 'block';
+        historyList.innerHTML = '';
+        return;
+      }
+      
+      emptyHistory.style.display = 'none';
+      
+      // Ordenar reservas por data (mais recente primeiro)
+      reservas.sort((a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao));
+      
+      let historyHTML = '';
+      
+      reservas.forEach(reserva => {
+        const dataObj = new Date(reserva.data);
+        const dataFormatada = dataObj.toLocaleDateString('pt-BR');
+        
+        let statusClass = '';
+        let statusText = '';
+        
+        switch (reserva.status) {
+          case 'confirmed':
+            statusClass = 'status-confirmed';
+            statusText = 'Confirmada';
+            break;
+          case 'pending':
+            statusClass = 'status-pending';
+            statusText = 'Pendente';
+            break;
+          case 'cancelled':
+            statusClass = 'status-cancelled';
+            statusText = 'Cancelada';
+            break;
+          default:
+            statusClass = 'status-pending';
+            statusText = 'Pendente';
+        }
+        
+        historyHTML += `
+          <div class="history-item">
+            <div class="history-info">
+              <div class="history-name">${reserva.nome}</div>
+              <div class="history-details">${dataFormatada} às ${reserva.horario} • ${reserva.pessoas} ${reserva.pessoas > 1 ? 'pessoas' : 'pessoa'}</div>
+            </div>
+            <div class="history-status ${statusClass}">${statusText}</div>
+          </div>
+        `;
+      });
+      
+      historyList.innerHTML = historyHTML;
+    }
+
+    function scrollToSection(sectionId) {
+      document.querySelector(sectionId).scrollIntoView({ behavior: 'smooth' });
+    }
+    
+  // Sistema de roteamento
+  const routes = {
+    '/': 'home.html',
+    '/cardapio.html': 'cardapio.html'
+  };
+
+  // Função para navegar entre as rotas
+  function navigateTo(route) {
+    const routeName = routes[route] || 'home';
+    
+    // Esconder todas as seções principais
+    document.querySelectorAll('.main-content').forEach(section => {
+      section.style.display = 'none';
+    });
+    
+    // Mostrar a seção correspondente à rota
+    const targetSection = document.getElementById(routeName);
+    if (targetSection) {
+      targetSection.style.display = 'block';
+      
+      // Rolagem suave para o topo
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Atualizar o URL no navegador (sem recarregar a página)
+    window.history.pushState({}, route, window.location.origin + route);
+  }
+
+  // Configurar os links de navegação
+  function setupNavigation() {
+    // Configurar links do menu principal
+    document.querySelectorAll('nav.desktop a, nav#mobileMenu a').forEach(link => {
+      const href = link.getAttribute('');
+      
+      if (href === '#cardapio') {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          navigateTo('/cardapio');
+        });
+      } else if (href.startsWith('#')) {
+        // Links âncora normais (para a home)
+        link.addEventListener('click', function(e) {
+          if (window.location.pathname !== '/') {
+            e.preventDefault();
+            navigateTo('/');
+            // Rolagem para a seção após carregar a home
+            setTimeout(() => {
+              const targetSection = document.querySelector(href);
+              if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+              }
+            }, 100);
+          }
+        });
+      }
+    });
+    
+    // Configurar o logo para voltar à home
+    document.querySelector('.brand').addEventListener('click', function(e) {
+      e.preventDefault();
+      navigateTo('/');
+    });
+  }
+
+  // Inicializar o roteamento quando a página carregar
+  document.addEventListener('DOMContentLoaded', function() {
+    // Verificar a rota atual
+    const currentPath = window.location.pathname;
+    if (currentPath === '#cardapio') {
+      navigateTo('#cardapio');
+    } else {
+      navigateTo('/');
+    }
+    
+    // Configurar a navegação
+    setupNavigation();
+    
+    // Configurar o botão de voltar/navegação do browser
+    window.addEventListener('popstate', function() {
+      const currentPath = window.location.pathname;
+      if (currentPath === '#cardapio') {
+        navigateTo('#cardapio');
+      } else {
+        navigateTo('/');
+      }
+    });
+  });
+  // Função para adicionar ao carrinho (compatível com ambas as páginas)
+  function addToCartElement(btn) {
+    let dishEl, name, price;
+    
+    // Encontrar o elemento do prato de maneira compatível
+    dishEl = btn.closest('.dish');
+    
+    if (dishEl) {
+      name = dishEl.dataset.name || (dishEl.querySelector('.info h4') ? dishEl.querySelector('.info h4').innerText : 'Prato');
+      const priceText = dishEl.dataset.price || (dishEl.querySelector('.price') ? dishEl.querySelector('.price').innerText : '0');
+      price = parseFloat(priceText.replace(/[^\d,.-]/g, '').replace(',', '.')) || 0;
+      
+      addToCart(name, price);
+    }
+  }
+  
+  // Configurar os botões de adicionar ao carrinho em ambas as páginas
+  function setupAddToCartButtons() {
+    // Configurar os botões na página inicial
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+      button.addEventListener('click', function() {
+        const id = this.dataset.id;
+        const nome = this.dataset.nome;
+        const preco = parseFloat(this.dataset.preco);
+        const imagem = this.dataset.imagem;
+        
+        addToCart(id, nome, preco, imagem);
+      });
+    });
+    
+    // Configurar os botões na página do cardápio
+    document.querySelectorAll('.add-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        addToCartElement(this);
+      });
+    });
+  }
+  
+  // Inicializar quando o DOM estiver carregado
+  document.addEventListener('DOMContentLoaded', function() {
+    setupAddToCartButtons();
+  });
+  </script>
+</body>
+</html>
